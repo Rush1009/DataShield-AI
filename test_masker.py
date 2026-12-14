@@ -17,3 +17,11 @@ def test_masks_indian_and_us_phones():
 def test_keeps_dates_and_pin_codes():
     text = "Created 05-Jul-2001, PIN 411001"
     assert mask_phones(text) == (text, 0)
+
+def test_masks_us_phone_with_country_code():
+    text = "Phone: +1-202-555-0147"
+
+    masked, count = mask_phones(text)
+
+    assert masked == "Phone: <PHONE>"
+    assert count == 1

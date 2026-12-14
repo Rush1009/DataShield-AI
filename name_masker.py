@@ -37,6 +37,21 @@ def mask_names(text):
         entities=["PERSON"]
     )
 
+    label_pattern = (
+        r"(?im)^[ \t]*(Email|Phone|Department|Date|PIN Code)"
+        r"(?=[ \t]*:)"
+    )
+
+    protected_labels = {
+        match.span(1)
+        for match in re.finditer(label_pattern, text)
+    }
+
+    results = [
+        result for result in results
+        if (result.start, result.end) not in protected_labels
+    ]
+
     for result in sorted(
         results,
         key=lambda r: r.start,
