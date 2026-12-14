@@ -15,6 +15,3 @@ python -m venv .venv
 
 Only common email formats are detected. Names, phone numbers and
 disguised emails are not masked.
-git add README.md app.py requirements.txt
-git commit -m "Add Streamlit email masking app"
-git status
