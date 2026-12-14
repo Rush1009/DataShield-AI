@@ -2,12 +2,12 @@ from urllib.request import urlopen
 
 import streamlit as st
 
-from masker import mask_emails
+from masker import mask_emails, mask_phones
 
 SAMPLE_URL = "https://raw.githubusercontent.com/python/peps/main/peps/pep-0008.rst"
 
 st.title("DataShield AI")
-st.write("Find and mask email addresses in documents.")
+st.write("Find and mask email addresses and phone numbers.")
 
 source = st.radio("Document", ["Public sample (PEP 8)", "Upload a text file"])
 
@@ -24,7 +24,9 @@ else:
         st.error(f"Could not download the sample: {error}")
 
 if text is not None:
-    masked, count = mask_emails(text)
-    st.metric("Emails masked", count)
+    masked, emails = mask_emails(text)
+    masked, phones = mask_phones(masked)
+    st.metric("Emails masked", emails)
+    st.metric("Phone numbers masked", phones)
     st.download_button("Download masked text", masked, "masked.txt")
     st.text_area("Masked document", masked, height=400)
