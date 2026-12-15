@@ -1,3 +1,6 @@
+import json
+from time import perf_counter
+from report_generator import generate_report
 from excel_processor import mask_excel
 from zipfile import BadZipFile
 from urllib.request import urlopen
@@ -19,6 +22,31 @@ from pdf_processor import extract_pdf_text
 
 
 SAMPLE_URL = "https://raw.githubusercontent.com/python/peps/main/peps/pep-0008.rst"
+
+
+def show_csv_report(report):
+    st.subheader("CSV profile")
+    a, b, c = st.columns(3)
+    a.metric("Rows", report["total_rows"])
+    b.metric("Columns", report["total_columns"])
+    c.metric("Total cells", report["total_cells"])
+    a.metric("Changed cells", report["masked_cells"])
+    b.metric("Cells changed", f'{report["masking_percentage"]:.2f}%')
+    c.metric("Masking time", f'{report["masking_ms"]:.2f} ms')
+    st.caption("A cell can contain multiple replacements. This percentage measures changed cells.")
+    st.subheader("Changed cells by column")
+    chart = pd.DataFrame({
+        "Column": list(report["column_statistics"]),
+        "Changed cells": list(report["column_statistics"].values()),
+    })
+    st.bar_chart(chart, x="Column", y="Changed cells")
+    st.caption("The report includes column headers. Review them before sharing.")
+    st.download_button(
+        "Download JSON report",
+        json.dumps(report, indent=2, ensure_ascii=False).encode("utf-8"),
+        "masked_report.json",
+        mime="application/json",
+    )
 
 
 def show_summary(counts):
@@ -100,7 +128,11 @@ if source == "Upload a document":
                     mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 else:
                     df = pd.read_csv(uploaded, dtype=str, keep_default_na=False)
+                    started = perf_counter()
                     masked_df, counts = mask_csv(df, mask_names=names_on)
+                    elapsed_ms = (perf_counter() - started) * 1000
+                    report = generate_report(df, masked_df, counts)
+                    report["masking_ms"] = round(elapsed_ms, 3)
                     data = masked_df.to_csv(index=False).encode("utf-8")
                     filename = "masked.csv"
                     mime = "text/csv"
@@ -109,6 +141,8 @@ if source == "Upload a document":
                 st.stop()
 
             show_summary(counts)
+            if not excel:
+                show_csv_report(report)
             st.subheader("Masked preview")
             st.dataframe(masked_df, width="stretch", hide_index=True)
             st.download_button("Download " + filename, data, filename, mime=mime)
