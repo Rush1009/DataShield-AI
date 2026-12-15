@@ -1,3 +1,5 @@
+from excel_processor import mask_excel
+from zipfile import BadZipFile
 from urllib.request import urlopen
 
 import pandas as pd
@@ -21,7 +23,7 @@ SAMPLE_URL = "https://raw.githubusercontent.com/python/peps/main/peps/pep-0008.r
 st.title("DataShield AI")
 
 st.write(
-    "Mask sensitive information in TXT, PDF and CSV files."
+    "Mask sensitive information in TXT, PDF, CSV and Excel files."
 )
 
 source = st.radio(
@@ -36,39 +38,35 @@ text = None
 if source == "Upload a document":
 
     uploaded = st.file_uploader(
-        "Choose a TXT, PDF or CSV file",
-        type=["txt", "pdf", "csv"]
+        "Choose a TXT, PDF, CSV or Excel file",
+        type=["txt", "pdf", "csv", "xlsx"]
     )
 
     if uploaded:
 
-        # CSV processing
-        if uploaded.name.lower().endswith(".csv"):
-
+        if uploaded.name.lower().endswith((".csv", ".xlsx")):
+            excel = uploaded.name.lower().endswith(".xlsx")
+            names_on = st.checkbox("Also mask name columns", value=True)
             try:
-                df = pd.read_csv(
-                    uploaded,
-                    dtype=str,
-                    keep_default_na=False
-                )
-
-            except (
-                pd.errors.ParserError,
-                pd.errors.EmptyDataError,
-                UnicodeDecodeError
-            ):
-                st.error("Unable to read the CSV file.")
+                if excel:
+                    st.warning("Data-only export. Formatting, formulas and charts may be lost. Check headers and sheet names for sensitive information.")
+                    output, counts = mask_excel(uploaded, mask_names=names_on)
+                    data = output.getvalue()
+                    sheets = pd.read_excel(output, sheet_name=None, dtype=str, keep_default_na=False)
+                    selected = st.selectbox("Preview worksheet", list(sheets))
+                    masked_df = sheets[selected]
+                    st.caption("Counts include all worksheets.")
+                    filename = "masked.xlsx"
+                    mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                else:
+                    df = pd.read_csv(uploaded, dtype=str, keep_default_na=False)
+                    masked_df, counts = mask_csv(df, mask_names=names_on)
+                    data = masked_df.to_csv(index=False).encode("utf-8")
+                    filename = "masked.csv"
+                    mime = "text/csv"
+            except (BadZipFile, ValueError, KeyError, OSError):
+                st.error("Check that the file is a UTF-8 CSV or an unencrypted XLSX workbook.")
                 st.stop()
-
-            enable_names = st.checkbox(
-                "Also mask name columns",
-                value=True
-            )
-
-            masked_df, counts = mask_csv(
-                df,
-                mask_names=enable_names
-            )
 
             # Masking dashboard
             st.subheader("Masking Summary")
@@ -90,28 +88,11 @@ if source == "Upload a document":
                 sum(counts.values())
             )
 
-            # CSV preview
-            st.subheader("Masked CSV Preview")
-
-            st.dataframe(
-                masked_df,
-                width="stretch",
-                hide_index=True
-            )
-
-            # CSV download
-            st.download_button(
-                label="Download Masked CSV",
-                data=masked_df.to_csv(
-                    index=False
-                ).encode("utf-8"),
-                file_name="masked.csv",
-                mime="text/csv"
-            )
-
+            st.subheader("Masked preview")
+            st.dataframe(masked_df, width="stretch", hide_index=True)
+            st.download_button("Download " + filename, data, filename, mime=mime)
             st.stop()
 
-        # PDF processing
         elif uploaded.name.lower().endswith(".pdf"):
 
             text = extract_pdf_text(uploaded)
