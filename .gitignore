@@ -22,3 +22,7 @@ masked*.csv
 customer_test.xlsx
 masked*.xlsx
 ~$*.xlsx
+
+# Local JSON test data
+customer_test.json
+masked*.json
