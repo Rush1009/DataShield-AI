@@ -13,3 +13,7 @@ indian_pii_test.txt
 
 # Local credit card test data
 credit_card_test.txt
+
+# Local CSV test data
+customer_test.csv
+masked*.csv

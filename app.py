@@ -1,17 +1,29 @@
-from urllib.request import urlopen  
-from masker import mask_credit_cards
+from urllib.request import urlopen
 
+import pandas as pd
 import streamlit as st
 
-from masker import mask_emails, mask_phones, mask_pan, mask_aadhaar
+from csv_processor import mask_csv
+from masker import (
+    mask_emails,
+    mask_phones,
+    mask_pan,
+    mask_aadhaar,
+    mask_credit_cards,
+)
 from name_masker import mask_names
 from pdf_processor import extract_pdf_text
 
 
 SAMPLE_URL = "https://raw.githubusercontent.com/python/peps/main/peps/pep-0008.rst"
 
+
 st.title("DataShield AI")
-st.write("Find and mask emails, phone numbers, PAN, Aadhaar, and names.")
+
+st.write(
+    "Mask sensitive information in TXT, PDF and CSV files."
+)
+
 source = st.radio(
     "Document",
     ["Public sample (PEP 8)", "Upload a document"]
@@ -19,48 +31,144 @@ source = st.radio(
 
 text = None
 
+
+# Document upload
 if source == "Upload a document":
+
     uploaded = st.file_uploader(
-        "Choose a TXT or PDF file",
-        type=["txt", "pdf"]
+        "Choose a TXT, PDF or CSV file",
+        type=["txt", "pdf", "csv"]
     )
 
     if uploaded:
-        if uploaded.name.lower().endswith(".pdf"):
+
+        # CSV processing
+        if uploaded.name.lower().endswith(".csv"):
+
+            try:
+                df = pd.read_csv(
+                    uploaded,
+                    dtype=str,
+                    keep_default_na=False
+                )
+
+            except (
+                pd.errors.ParserError,
+                pd.errors.EmptyDataError,
+                UnicodeDecodeError
+            ):
+                st.error("Unable to read the CSV file.")
+                st.stop()
+
+            enable_names = st.checkbox(
+                "Also mask name columns",
+                value=True
+            )
+
+            masked_df, counts = mask_csv(
+                df,
+                mask_names=enable_names
+            )
+
+            # Masking dashboard
+            st.subheader("Masking Summary")
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric("Emails", counts["emails"])
+            col2.metric("Phones", counts["phones"])
+            col3.metric("PAN", counts["pan"])
+
+            col4, col5, col6 = st.columns(3)
+
+            col4.metric("Aadhaar", counts["aadhaar"])
+            col5.metric("Credit Cards", counts["credit_cards"])
+            col6.metric("Names", counts["names"])
+
+            st.metric(
+                "Total PII Masked",
+                sum(counts.values())
+            )
+
+            # CSV preview
+            st.subheader("Masked CSV Preview")
+
+            st.dataframe(
+                masked_df,
+                width="stretch",
+                hide_index=True
+            )
+
+            # CSV download
+            st.download_button(
+                label="Download Masked CSV",
+                data=masked_df.to_csv(
+                    index=False
+                ).encode("utf-8"),
+                file_name="masked.csv",
+                mime="text/csv"
+            )
+
+            st.stop()
+
+        # PDF processing
+        elif uploaded.name.lower().endswith(".pdf"):
+
             text = extract_pdf_text(uploaded)
 
             if not text:
                 st.warning("No readable text found in this PDF.")
                 st.stop()
+
+        # TXT processing
         else:
+
             text = uploaded.getvalue().decode(
-                "utf-8", errors="replace"
+                "utf-8",
+                errors="replace"
             )
+
+
+# Public sample processing
 else:
+
     try:
         with urlopen(SAMPLE_URL, timeout=30) as response:
             text = response.read().decode("utf-8")
+
     except OSError as error:
         st.error(f"Could not download the sample: {error}")
 
+
+# TXT and PDF masking
 if text is not None:
+
     masked, cards = mask_credit_cards(text)
     masked, emails = mask_emails(masked)
     masked, pan = mask_pan(masked)
     masked, aadhaar = mask_aadhaar(masked)
     masked, phones = mask_phones(masked)
+
     if st.checkbox("Also mask names (experimental)"):
         masked, names = mask_names(masked)
         st.metric("Names masked", names)
+
     st.metric("Emails masked", emails)
     st.metric("Phone numbers masked", phones)
     st.metric("PAN numbers masked", pan)
     st.metric("Aadhaar numbers masked", aadhaar)
     st.metric("Credit cards masked", cards)
-    st.download_button("Download masked text", masked, "masked.txt")
-    st.text_area("Masked document", masked, height=400)
 
-st.write(
-    "Find and mask emails, phone numbers, PAN, Aadhaar, "
-    "credit cards, and names."
-)
+    # Text download
+    st.download_button(
+        "Download masked text",
+        masked,
+        "masked.txt"
+    )
+
+    # Text preview
+    st.text_area(
+        "Masked document",
+        masked,
+        height=400
+    )
