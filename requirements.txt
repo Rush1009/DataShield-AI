@@ -5,3 +5,6 @@ en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_
 pypdf==7.3.1
 pandas==3.1.2
 openpyxl>=3.1.5
+fastapi==0.168.1
+uvicorn==0.56.0
+httpx==0.29.0
