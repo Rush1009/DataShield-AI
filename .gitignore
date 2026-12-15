@@ -7,3 +7,6 @@ Customer Information Report.pdf
 
 # Generated masking output
 masked*.txt
+
+# Local Indian PII test data
+indian_pii_test.txt

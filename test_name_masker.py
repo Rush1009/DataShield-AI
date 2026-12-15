@@ -35,3 +35,28 @@ def test_preserves_email_labels():
     assert masked.count("Email: <EMAIL>") == 2
     assert masked.count("Customer Name: <NAME>") == 2
     assert count == 2
+
+
+def test_preserves_customer_name_labels():
+    text = (
+        "Customer Information Report\r\n\r\n"
+        "Customer Name: John Smith\r\n"
+        "Email: <EMAIL>\r\n"
+        "Phone: <PHONE>\r\n"
+        "PAN: <PAN>\r\n"
+        "Aadhaar: <AADHAAR>\r\n\r\n"
+        "Customer Name: Alice Johnson\r\n"
+        "Email: <EMAIL>\r\n"
+        "Phone: <PHONE>\r\n"
+        "PAN: <PAN>\r\n"
+        "Aadhaar: <AADHAAR>\r\n\r\n"
+        "Department: Data Engineering\r\n"
+        "Date: 15-12-2026\r\n"
+        "PIN Code: 411001"
+    )
+
+    masked, count = mask_names(text)
+
+    assert masked.count("Customer Name: <NAME>") == 2
+    assert masked.count("Email: <EMAIL>") == 2
+    assert count == 2
