@@ -10,3 +10,6 @@ masked*.txt
 
 # Local Indian PII test data
 indian_pii_test.txt
+
+# Local credit card test data
+credit_card_test.txt

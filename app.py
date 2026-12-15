@@ -1,4 +1,5 @@
-from urllib.request import urlopen
+from urllib.request import urlopen  
+from masker import mask_credit_cards
 
 import streamlit as st
 
@@ -43,7 +44,8 @@ else:
         st.error(f"Could not download the sample: {error}")
 
 if text is not None:
-    masked, emails = mask_emails(text)
+    masked, cards = mask_credit_cards(text)
+    masked, emails = mask_emails(masked)
     masked, pan = mask_pan(masked)
     masked, aadhaar = mask_aadhaar(masked)
     masked, phones = mask_phones(masked)
@@ -54,5 +56,11 @@ if text is not None:
     st.metric("Phone numbers masked", phones)
     st.metric("PAN numbers masked", pan)
     st.metric("Aadhaar numbers masked", aadhaar)
+    st.metric("Credit cards masked", cards)
     st.download_button("Download masked text", masked, "masked.txt")
     st.text_area("Masked document", masked, height=400)
+
+st.write(
+    "Find and mask emails, phone numbers, PAN, Aadhaar, "
+    "credit cards, and names."
+)
