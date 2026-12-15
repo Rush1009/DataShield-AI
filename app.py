@@ -2,7 +2,7 @@ from urllib.request import urlopen
 
 import streamlit as st
 
-from masker import mask_emails, mask_phones
+from masker import mask_emails, mask_phones, mask_pan, mask_aadhaar
 from name_masker import mask_names
 from pdf_processor import extract_pdf_text
 
@@ -10,8 +10,7 @@ from pdf_processor import extract_pdf_text
 SAMPLE_URL = "https://raw.githubusercontent.com/python/peps/main/peps/pep-0008.rst"
 
 st.title("DataShield AI")
-st.write("Find and mask emails, phone numbers and names.")
-
+st.write("Find and mask emails, phone numbers, PAN, Aadhaar, and names.")
 source = st.radio(
     "Document",
     ["Public sample (PEP 8)", "Upload a document"]
@@ -45,12 +44,15 @@ else:
 
 if text is not None:
     masked, emails = mask_emails(text)
+    masked, pan = mask_pan(masked)
+    masked, aadhaar = mask_aadhaar(masked)
     masked, phones = mask_phones(masked)
     if st.checkbox("Also mask names (experimental)"):
         masked, names = mask_names(masked)
         st.metric("Names masked", names)
     st.metric("Emails masked", emails)
     st.metric("Phone numbers masked", phones)
+    st.metric("PAN numbers masked", pan)
+    st.metric("Aadhaar numbers masked", aadhaar)
     st.download_button("Download masked text", masked, "masked.txt")
     st.text_area("Masked document", masked, height=400)
-

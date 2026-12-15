@@ -1,5 +1,4 @@
-from masker import mask_emails, mask_phones
-
+from masker import mask_emails, mask_phones, mask_pan, mask_aadhaar
 
 def test_masks_email_and_keeps_full_stop():
     assert mask_emails("Write to a.b@example.com.") == ("Write to <EMAIL>.", 1)
@@ -25,3 +24,33 @@ def test_masks_us_phone_with_country_code():
 
     assert masked == "Phone: <PHONE>"
     assert count == 1
+
+def test_masks_pan_number():
+    from masker import mask_pan
+
+    text = "Customer PAN: ABCDE1234F"
+
+    masked, count = mask_pan(text)
+
+    assert masked == "Customer PAN: <PAN>"
+    assert count == 1
+
+def test_masks_aadhaar_number():
+    masked, count = mask_aadhaar("Aadhaar: 2345 6789 0123 and 2345-6789-0123")
+    assert masked == "Aadhaar: <AADHAAR> and <AADHAAR>"
+    assert count == 2
+
+def test_masks_lowercase_pan():
+    text = "PAN: abcde1234f"
+    assert mask_pan(text) == ("PAN: <PAN>", 1)
+
+
+def test_ignores_invalid_pan():
+    text = "Reference: ABCDE12345F"
+    assert mask_pan(text) == (text, 0)
+
+
+def test_preserves_non_aadhaar_numbers():
+    text = "PIN: 411001, Date: 14-12-2026"
+    assert mask_aadhaar(text) == (text, 0)
+
