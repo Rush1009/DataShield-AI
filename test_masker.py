@@ -54,3 +54,43 @@ def test_preserves_non_aadhaar_numbers():
     text = "PIN: 411001, Date: 14-12-2026"
     assert mask_aadhaar(text) == (text, 0)
 
+def test_masks_credit_card():
+    from masker import mask_credit_cards
+
+    text = "Card: 4111 1111 1111 1111"
+
+    masked, count = mask_credit_cards(text)
+
+    assert masked == "Card: <CREDIT_CARD>"
+    assert count == 1
+
+def test_masks_credit_card_without_spaces():
+    from masker import mask_credit_cards
+
+    text = "Card: 4111111111111111"
+    assert mask_credit_cards(text) == ("Card: <CREDIT_CARD>", 1)
+
+
+def test_masks_hyphenated_credit_card():
+    from masker import mask_credit_cards
+
+    text = "Card: 4111-1111-1111-1111"
+    assert mask_credit_cards(text) == ("Card: <CREDIT_CARD>", 1)
+
+
+def test_ignores_invalid_credit_card():
+    from masker import mask_credit_cards
+
+    text = "Reference: 4111111111111112"
+    assert mask_credit_cards(text) == (text, 0)
+
+
+def test_masks_multiple_credit_cards():
+    from masker import mask_credit_cards
+
+    text = "Cards: 4111111111111111 and 5555555555554444"
+
+    masked, count = mask_credit_cards(text)
+
+    assert masked == "Cards: <CREDIT_CARD> and <CREDIT_CARD>"
+    assert count == 2

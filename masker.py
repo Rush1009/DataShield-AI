@@ -32,3 +32,40 @@ AADHAAR = re.compile(r"\b[2-9][0-9]{3}[\s-]?[0-9]{4}[\s-]?[0-9]{4}\b")
 def mask_aadhaar(text):
     """Mask Aadhaar numbers and return the replacement count."""
     return AADHAAR.subn("<AADHAAR>", text)
+
+def is_valid_luhn(number):
+    digits = [int(d) for d in number]
+    total = 0
+
+    for index, digit in enumerate(reversed(digits)):
+        if index % 2 == 1:
+            digit *= 2
+            if digit > 9:
+                digit -= 9
+
+        total += digit
+
+    return total % 10 == 0
+
+CREDIT_CARD = re.compile(
+    r"(?<!\d)(?:[0-9][ -]?){12,18}[0-9](?!\d)"
+)
+
+
+def mask_credit_cards(text):
+    count = 0
+
+    def replace_card(match):
+        nonlocal count
+
+        number = re.sub(r"[ -]", "", match.group())
+
+        if is_valid_luhn(number):
+            count += 1
+            return "<CREDIT_CARD>"
+
+        return match.group()
+
+    masked = CREDIT_CARD.sub(replace_card, text)
+
+    return masked, count

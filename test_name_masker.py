@@ -60,3 +60,17 @@ def test_preserves_customer_name_labels():
     assert masked.count("Customer Name: <NAME>") == 2
     assert masked.count("Email: <EMAIL>") == 2
     assert count == 2
+
+def test_preserves_credit_card_labels():
+    text = (
+        "Customer Name: John Smith\r\n"
+        "Credit Card: <CREDIT_CARD>\r\n"
+        "Invalid Reference: 4111111111111112"
+    )
+
+    masked, count = mask_names(text)
+
+    assert "Customer Name: <NAME>" in masked
+    assert "Credit Card: <CREDIT_CARD>" in masked
+    assert "Invalid Reference: 4111111111111112" in masked
+    assert count == 1

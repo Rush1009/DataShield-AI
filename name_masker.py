@@ -39,7 +39,8 @@ def mask_names(text):
 
     label_pattern = (
         r"(?im)^[ \t]*(Customer Name|Name|Email|Phone|"
-        r"Department|Date|PIN Code|PAN|Aadhaar)"
+        r"Department|Date|PIN Code|PAN|Aadhaar|"
+        r"Credit Card|Invalid Reference)"
         r"(?=[ \t]*:)"
     )
 
