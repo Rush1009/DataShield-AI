@@ -17,3 +17,8 @@ credit_card_test.txt
 # Local CSV test data
 customer_test.csv
 masked*.csv
+
+# Local Excel test data
+customer_test.xlsx
+masked*.xlsx
+~$*.xlsx
