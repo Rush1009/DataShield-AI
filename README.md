@@ -48,3 +48,22 @@ after multipart parsing. XLSX entries are limited to 25 MiB in total declared
 expanded size. These checks do not bound overall request or parser memory.
 Errors include 413 for oversized files, 415 for unsupported extensions and
 422 for invalid forms or unreadable input.
+
+## Run both services with Docker Compose
+
+Use Docker with Linux containers and Compose v2. From the repository root run:
+
+    docker compose build api
+    docker compose up --no-build --wait
+
+The API and UI share one image and run independently as an unprivileged user.
+Open [Streamlit](http://127.0.0.1:8501) and [Swagger UI](http://127.0.0.1:8000/docs).
+Stop existing servers on those ports first. Use synthetic data and keep these
+unauthenticated services on localhost. Only listed application modules and
+requirements are sent as build inputs. Add future modules to .dockerignore.
+
+Check status with: docker compose ps
+
+View startup errors with: docker compose logs --tail 80
+
+Stop both services with: docker compose down
