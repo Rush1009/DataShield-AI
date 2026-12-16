@@ -1,0 +1,24 @@
+name: containers
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose build api
+      - run: docker compose up --no-build --wait --wait-timeout 120
+      - name: Verify UI and masking response
+        run: |
+          curl -fsS http://127.0.0.1:8501/_stcore/health
+          curl -fsS http://127.0.0.1:8000/mask/text \
+            -H 'Content-Type: application/json' \
+            -d '{"text":"Contact alex@example.com"}' |
+            jq -e '.masked == "Contact <EMAIL>" and .counts.emails == 1'
+      - if: failure()
+        run: docker compose logs --tail 80
+      - if: always()
+        run: docker compose down
