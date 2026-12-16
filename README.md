@@ -67,3 +67,32 @@ Check status with: docker compose ps
 View startup errors with: docker compose logs --tail 80
 
 Stop both services with: docker compose down
+
+## Prepare for Azure locally
+
+With Azure CLI and Docker Compose installed, run these commands in PowerShell
+from the repository root. The first checks tool availability, the shared image,
+loopback ports and health probe URLs without starting containers.
+
+    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\check-azure-prereqs.ps1 -ConfigOnly
+    docker compose up --build -d --wait
+    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\check-azure-prereqs.ps1
+
+The full check calls both local health endpoints and verifies a synthetic email
+replacement. Neither check signs into Azure or provisions resources. They do
+not verify cloud permissions or a deployed service.
+
+### Proposed Container Apps layout
+
+Publish one tested image to Azure Container Registry with a Git commit tag.
+Record its digest and use the same digest for two separate apps.
+
+| App | Startup | Target port | HTTP health path |
+| --- | --- | --- | --- |
+| API | Dockerfile default | 8000 | /health |
+| UI | Streamlit command from compose.yaml | 8501 | /_stcore/health |
+
+Keep ingress internal during evaluation. Plan managed identity for registry
+pulls. Before any public access, require authentication, review request limits
+and check logs for sensitive data. Use synthetic samples for smoke tests.
+Confirm the subscription, region, budget and cleanup plan before deployment.
