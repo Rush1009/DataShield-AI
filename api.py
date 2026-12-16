@@ -3,9 +3,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool
 
+from file_api import router as file_router
 from json_processor import mask_json
 
 app = FastAPI(title="DataShield AI", version="1.0.0")
+app.include_router(file_router)
 
 
 class Options(BaseModel):
