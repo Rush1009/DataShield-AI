@@ -1,12 +1,4 @@
 # DataShield AI
-[![Tests](https://github.com/Rush1009/DataShield-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/Rush1009/DataShield-AI/actions/workflows/tests.yml)
-[![Docker CI](https://github.com/Rush1009/DataShield-AI/actions/workflows/containers.yml/badge.svg)](https://github.com/Rush1009/DataShield-AI/actions/workflows/containers.yml)
-
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
-![Azure](https://img.shields.io/badge/Azure-0078D4?logoColor=white)
 
 [![Python Tests](https://github.com/Rush1009/DataShield-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/Rush1009/DataShield-AI/actions/workflows/tests.yml)
 [![Container CI](https://github.com/Rush1009/DataShield-AI/actions/workflows/containers.yml/badge.svg)](https://github.com/Rush1009/DataShield-AI/actions/workflows/containers.yml)
