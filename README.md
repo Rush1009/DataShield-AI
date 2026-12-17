@@ -141,3 +141,54 @@ az acr repository show-tags --name $ACR_NAME --repository datashield-ai -o table
 - Keep registry administrator credentials disabled.
 - Never commit Azure credentials.
 - Use managed identities for future deployments.
+
+## Azure Cloud Deployment
+
+DataShield AI is deployed on Azure Container Apps in Central India.
+
+### Architecture
+
+```mermaid
+flowchart TD
+    A[Docker Image] --> B[Azure Container Registry]
+    B --> C[FastAPI Container App]
+    B --> D[Streamlit Container App]
+    C --> E[PII Masking Engine]
+    D --> E
+    E --> F[Masked Data]
+    E --> G[JSON Processing Report]
+```
+
+### Infrastructure
+
+| Component | Technology |
+|---|---|
+| Cloud Provider | Microsoft Azure |
+| Region | Central India |
+| Container Registry | Azure Container Registry |
+| Hosting | Azure Container Apps |
+| Backend | FastAPI |
+| Frontend | Streamlit |
+| Containerization | Docker |
+| Network Access | Internal ingress |
+| Continuous Integration | GitHub Actions |
+
+### Deployment Validation
+
+- Container image published to Azure Container Registry
+- FastAPI and Streamlit container apps created
+- Streamlit health endpoint verified
+- 62 automated tests passed locally
+
+### Security and Privacy
+
+- Internal application ingress
+- Synthetic data for validation
+- PII masking before output generation
+- No registry credentials stored in source code
+
+### Running Automated Tests
+
+```bash
+python -m pytest -q
+```
