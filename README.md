@@ -1,6 +1,57 @@
 # DataShield AI
+[![Tests](https://github.com/Rush1009/DataShield-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/Rush1009/DataShield-AI/actions/workflows/tests.yml)
+[![Docker CI](https://github.com/Rush1009/DataShield-AI/actions/workflows/containers.yml/badge.svg)](https://github.com/Rush1009/DataShield-AI/actions/workflows/containers.yml)
 
-A Python tool that masks email addresses and phone numbers in text documents.
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Azure](https://img.shields.io/badge/Azure-0078D4?logoColor=white)
+
+[![Python Tests](https://github.com/Rush1009/DataShield-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/Rush1009/DataShield-AI/actions/workflows/tests.yml)
+[![Container CI](https://github.com/Rush1009/DataShield-AI/actions/workflows/containers.yml/badge.svg)](https://github.com/Rush1009/DataShield-AI/actions/workflows/containers.yml)
+
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Azure](https://img.shields.io/badge/Microsoft_Azure-0078D4?logoColor=white)
+
+> AI-assisted sensitive data detection and masking platform supporting
+> structured and unstructured data, containerized deployment and
+> automated testing.
+
+## 🚀 Data Engineering Pipeline
+
+```mermaid
+flowchart TD
+    A["📂 TXT • CSV • JSON • Excel • PDF"]
+    B["Data Ingestion"]
+    C["Parsing and Validation"]
+    D["PII Detection Engine"]
+    E["Regex Detection"]
+    F["NLP Name Recognition"]
+    G["Luhn Validation"]
+    H["Sensitive Data Masking"]
+    I["📄 Masked Output"]
+    J["📊 JSON Report"]
+
+    A --> B --> C --> D
+    D --> E & F & G
+    E & F & G --> H
+    H --> I & J
+
+    style A fill:#2563eb,color:#fff
+    style B fill:#0284c7,color:#fff
+    style C fill:#0891b2,color:#fff
+    style D fill:#7c3aed,color:#fff
+    style E fill:#c2410c,color:#fff
+    style F fill:#c2410c,color:#fff
+    style G fill:#c2410c,color:#fff
+    style H fill:#9333ea,color:#fff
+    style I fill:#15803d,color:#fff
+    style J fill:#15803d,color:#fff
+```
 ## Run (Windows PowerShell)
 
 ```powershell
