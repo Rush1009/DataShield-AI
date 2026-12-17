@@ -96,3 +96,48 @@ Keep ingress internal during evaluation. Plan managed identity for registry
 pulls. Before any public access, require authentication, review request limits
 and check logs for sensitive data. Use synthetic samples for smoke tests.
 Confirm the subscription, region, budget and cleanup plan before deployment.
+
+## Azure Container Registry
+
+DataShield AI supports publishing Docker images to Azure Container Registry (ACR).
+
+### Prerequisites
+
+- Docker Desktop
+- Azure CLI
+- Azure subscription
+- An existing Azure Container Registry
+
+### Authenticate
+
+```powershell
+az login
+$ACR_NAME = "<your-registry-name>"
+az acr login --name $ACR_NAME
+```
+
+### Retrieve the registry login server
+
+```powershell
+$LOGIN_SERVER = az acr show --name $ACR_NAME --query loginServer -o tsv
+```
+
+### Tag and push the Docker image
+
+```powershell
+$IMAGE = "$LOGIN_SERVER/datashield-ai:v1.0.0"
+docker tag datashield-ai:local $IMAGE
+docker push $IMAGE
+```
+
+### Verify the uploaded image
+
+```powershell
+az acr repository show-tags --name $ACR_NAME --repository datashield-ai -o table
+```
+
+### Security
+
+- Keep registry administrator credentials disabled.
+- Never commit Azure credentials.
+- Use managed identities for future deployments.
